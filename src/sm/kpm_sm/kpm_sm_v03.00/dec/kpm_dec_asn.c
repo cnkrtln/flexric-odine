@@ -178,12 +178,82 @@ kpm_ind_msg_t kpm_dec_ind_msg_asn(size_t len, uint8_t const ind_msg[len])
 
   kpm_ind_msg_t ret = {0};
 
+  // DEBUG: Add comprehensive ASN.1 decoding debugging
+  printf("=== KPM-DEBUG: ASN.1 Decoding Debug ===\n");
+  printf("  - Data length: %zu bytes\n", len);
+  printf("  - First 32 bytes: ");
+  for (size_t i = 0; i < 32 && i < len; i++) {
+    printf("%02X ", ind_msg[i]);
+  }
+  printf("\n");
+  
+  // Look for readable strings in the data
+  printf("  - Readable strings found: ");
+  for (size_t i = 0; i < len; i++) {
+    if (ind_msg[i] >= 32 && ind_msg[i] <= 126) {
+      printf("%c", ind_msg[i]);
+    } else {
+      printf(".");
+    }
+  }
+  printf("\n");
+
   E2SM_KPM_IndicationMessage_t *pdu = calloc(1, sizeof(E2SM_KPM_IndicationMessage_t));
   assert( pdu !=NULL && "Memory exhausted" );
 
-  const enum asn_transfer_syntax syntax = ATS_ALIGNED_BASIC_PER;
-  const asn_dec_rval_t rval = asn_decode(NULL, syntax, &asn_DEF_E2SM_KPM_IndicationMessage, (void**)&pdu, ind_msg, len);
-  assert(rval.code == RC_OK && "Are you sending data in ATS_ALIGNED_BASIC_PER syntax?");
+  // Try different ASN.1 PER formats
+  const enum asn_transfer_syntax formats[] = {
+    ATS_ALIGNED_BASIC_PER,
+    ATS_UNALIGNED_BASIC_PER,
+    ATS_ALIGNED_CANONICAL_PER,
+    ATS_UNALIGNED_CANONICAL_PER
+  };
+
+  const char* format_names[] = {
+    "ATS_ALIGNED_BASIC_PER",
+    "ATS_UNALIGNED_BASIC_PER", 
+    "ATS_ALIGNED_CANONICAL_PER",
+    "ATS_UNALIGNED_CANONICAL_PER"
+  };
+
+  asn_dec_rval_t rval = {RC_FAIL, 0};
+  int successful_format = -1;
+
+  printf("  - Trying different ASN.1 PER formats:\n");
+  for (int i = 0; i < 4; i++) {
+    printf("    %d. %s: ", i+1, format_names[i]);
+    
+    // Free previous PDU if it exists
+    if (i > 0) {
+      ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_E2SM_KPM_IndicationMessage, pdu);
+      memset(pdu, 0, sizeof(E2SM_KPM_IndicationMessage_t));
+    }
+    
+    rval = asn_decode(NULL, formats[i], &asn_DEF_E2SM_KPM_IndicationMessage, (void**)&pdu, ind_msg, len);
+    printf("Result=%d, Consumed=%ld\n", rval.code, rval.consumed);
+    
+    if (rval.code == RC_OK) {
+      printf("    ✅ SUCCESS with format: %s\n", format_names[i]);
+      successful_format = i;
+      break;
+    } else {
+      printf("    ❌ FAILED with format: %s\n", format_names[i]);
+    }
+  }
+
+  if (successful_format == -1) {
+    printf("  ❌ ERROR: Failed to decode with any ASN.1 PER format!\n");
+    printf("  - This indicates a format compatibility issue between NS-3 and FlexRIC\n");
+    printf("  - NS-3 is sending data in an unsupported ASN.1 PER format\n");
+    
+    // Free memory and return empty structure instead of asserting
+    ASN_STRUCT_FREE_CONTENTS_ONLY(asn_DEF_E2SM_KPM_IndicationMessage, pdu);
+    free(pdu);
+    return ret; // Return empty structure
+  }
+
+  printf("  - Successfully decoded with format: %s\n", format_names[successful_format]);
+  printf("  - Consumed %ld bytes out of %zu total bytes\n", rval.consumed, len);
 
 //  xer_fprint(stderr, &asn_DEF_E2SM_KPM_IndicationMessage, pdu);
 

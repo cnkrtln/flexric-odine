@@ -36,6 +36,10 @@ typedef struct {
   // [1-16]
   size_t sz_ad;
   kpm_act_def_t* ad;
+  
+  // Threshold fields for conditional reporting
+  int threshold_operator;  // 0=equal, 1=greater, 2=less, -1=no threshold
+  int threshold_value;     // PRB usage threshold percentage, -1=no threshold
 } kpm_sub_data_t;
 
 void free_kpm_sub_data(kpm_sub_data_t* sub);

@@ -406,10 +406,12 @@ static kpm_act_def_format_1_t gen_act_def_frm_1_cell(const char **act)
 static matching_condition_format_3_lst_t gen_matching_cond_frm_3_lst(const char *act, const uint8_t five_qi)
 {
   matching_condition_format_3_lst_t dst = {0};
-
-  // Label information list as matching condition
+  
+  // Properly initialize the entire structure
+  memset(&dst, 0, sizeof(matching_condition_format_3_lst_t));
+  
   dst.cond_type = LABEL_INFO;
-
+  
   if (strcmp(act, "DRB.UEThpDl.QOS") == 0 || strcmp(act, "DRB.UEThpUl.QOS") == 0)
   {
     dst.label_info_lst.fiveQI = calloc(1, sizeof(uint8_t));
@@ -420,7 +422,7 @@ static matching_condition_format_3_lst_t gen_matching_cond_frm_3_lst(const char 
   {
     assert(false && "Not yet implemented");
   }
-
+  
   return dst;
 }
 
@@ -928,7 +930,7 @@ int main(int argc, char *argv[])
   ////////////
   // START KPM
   ////////////
-  const int KPM_ran_function = 1;
+  const int KPM_ran_function = 2;
 
   // KPM handle
   kpm_handle = calloc(4, sizeof(sm_ans_xapp_t));

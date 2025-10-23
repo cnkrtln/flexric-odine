@@ -29,6 +29,8 @@
 
 #include <assert.h>
 #include <stdlib.h>
+#include <stdio.h>
+
 
 typedef struct{
   sm_ric_t base;
@@ -60,8 +62,16 @@ sm_subs_data_t on_subscription_kpm_sm_ric(sm_ric_t const* sm_ric, void* cmd)
   
   sm_kpm_ric_t* sm = (sm_kpm_ric_t*)sm_ric;  
 
+  printf("[KPM-SM-DEBUG] on_subscription_kpm_sm_ric called\n");
+  printf("[KPM-SM-DEBUG] src->sz_ad = %zu\n", src->sz_ad);
+  printf("[KPM-SM-DEBUG] src->ad[0].type = %d\n", src->ad[0].type);
+  
   const byte_array_t ba = kpm_enc_event_trigger(&sm->enc, &src->ev_trg_def); 
+  printf("[KPM-SM-DEBUG] Event trigger encoded: len=%zu\n", ba.len);
+  
   const byte_array_t ba_ad = kpm_enc_action_def(&sm->enc, &src->ad[0]);
+  printf("[KPM-SM-DEBUG] Action definition encoded: len=%zu\n", ba_ad.len);
+  printf("[KPM-SM-DEBUG] Action definition buffer: %p\n", (void*)ba_ad.buf);
   
   sm_subs_data_t dst = {0}; 
 
@@ -70,6 +80,9 @@ sm_subs_data_t on_subscription_kpm_sm_ric(sm_ric_t const* sm_ric, void* cmd)
 
   dst.action_def = ba_ad.buf;
   dst.len_ad = ba_ad.len;
+  
+  printf("[KPM-SM-DEBUG] Returning: event_trigger=%p (len=%zu), action_def=%p (len=%zu)\n", 
+         dst.event_trigger, dst.len_et, dst.action_def, dst.len_ad);
   
   return dst;
 }

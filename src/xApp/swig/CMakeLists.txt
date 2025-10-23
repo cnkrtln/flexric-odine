@@ -60,8 +60,38 @@ SWIG_ADD_LIBRARY(xapp_sdk LANGUAGE ${XAPP_LANG} SOURCES
                                                  $<TARGET_OBJECTS:e2ap_ran_func_obj>
                                                  $<TARGET_OBJECTS:e2ap_plmn_obj>
                                                  $<TARGET_OBJECTS:e2ap_global_node_id_obj>
-                                                 $<TARGET_OBJECTS:3gpp_derived_ie_obj>
-                                                 #../../sm/kpm_sm_v03.00/ie/kpm_data_ie.c
+                                                 $<TARGET_OBJECTS:3gpp_derived_ie_obj>    
+                                                 ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/data/bin_range_def.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/data/label_info_lst.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/data/matching_cond_frm_3_lst.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/data/matching_cond_frm_4_lst.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/data/meas_bin_range_info_lst.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/data/meas_data_lst.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/data/meas_info_cond_ue_lst.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/data/meas_info_frm_1_lst.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/data/meas_info_frm_3_lst.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/data/meas_type.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/data/test_info_lst.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/data/ue_id_gran_period_lst.c
+                                                # .../kpm_data_ie/kpm_ric_info/ klasöründeki dosyalar
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ric_action_def.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ric_action_def_frm_1.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ric_action_def_frm_2.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ric_action_def_frm_3.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ric_action_def_frm_4.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ric_action_def_frm_5.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ric_event_trigger_def.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ric_ind_hdr.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ric_ind_hdr_frm_1.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ric_ind_msg.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ric_ind_msg_frm_1.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ric_ind_msg_frm_2.c
+                                                ../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ric_ind_msg_frm_3.c
+                                                     # .../kpm_data_ie/data/ klasöründeki dosyalar                                                
+                                                 ../../lib/sm/ie/ue_id.c
+                                                 ../../lib/sm/ie/cell_global_id.c
+                                                 ../../lib/sm/ie/ran_function_name.c
                                                  ../../sm/mac_sm/ie/mac_data_ie.c 
                                                  ../../sm/rlc_sm/ie/rlc_data_ie.c
                                                  ../../sm/pdcp_sm/ie/pdcp_data_ie.c
@@ -69,7 +99,7 @@ SWIG_ADD_LIBRARY(xapp_sdk LANGUAGE ${XAPP_LANG} SOURCES
                                                  ../../sm/tc_sm/ie/tc_data_ie.c
                                                  ../../sm/gtp_sm/ie/gtp_data_ie.c
                                                  ../../util/byte_array.c
-                                                 ../../util/alg_ds/alg/eq_float.c
+                                                 ../../util/alg_ds/alg/eq_float.c                                        
                                                  )
 
 
@@ -125,6 +155,16 @@ endif()
 ADD_DEPENDENCIES(xapp_sdk e42_xapp_shared)
 
 SWIG_LINK_LIBRARIES(xapp_sdk
+                    kpm_sm
+                    rc_sm
+                    mac_sm
+                    rlc_sm
+                    pdcp_sm
+                    slice_sm
+                    gtp_sm
+                    tc_sm
+                    ${PYTHON_LIBRARIES}  # miss.txt'teki tüm "Py..." sembollerini çözer.
+                    stdc++               # miss.txt'teki tüm "@GLIBCXX, __cxa, _Z..." sembollerini çözer.
                     e42_xapp_shared
                     -ldl
                     -lsctp

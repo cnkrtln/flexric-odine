@@ -22,13 +22,22 @@
 #include "msg_generator_xapp.h"
 
 #include <assert.h>
+#include <stdio.h>
 
 ric_subscription_request_t generate_subscription_request(ric_gen_id_t ric_id , sm_ric_t const* sm, void* cmd)
 {
   assert(sm != NULL);
   assert(cmd != NULL);
 
+  printf("[MSG-GEN-DEBUG] generate_subscription_request called\n");
+  printf("[MSG-GEN-DEBUG] sm->proc.on_subscription function pointer: %p\n", (void*)sm->proc.on_subscription);
+  printf("[MSG-GEN-DEBUG] sm->ran_func_id: %d\n", sm->ran_func_id);
+  printf("[MSG-GEN-DEBUG] sm->ran_func_name: %s\n", sm->ran_func_name);
+  printf("[MSG-GEN-DEBUG] About to call on_subscription function at %p\n", (void*)sm->proc.on_subscription);
   sm_subs_data_t data = sm->proc.on_subscription(sm, cmd);
+  printf("[MSG-GEN-DEBUG] on_subscription function returned\n");
+  printf("[MSG-GEN-DEBUG] on_subscription returned: event_trigger=%p (len=%zu), action_def=%p (len=%zu)\n", 
+         data.event_trigger, data.len_et, data.action_def, data.len_ad);
   assert(data.len_ad < 2048);
 
   ric_subscription_request_t sr = {0}; 
@@ -44,10 +53,15 @@ ric_subscription_request_t generate_subscription_request(ric_gen_id_t ric_id , s
   sr.action[0].id = 0;
   sr.action[0].type = RIC_ACT_REPORT;
   if(data.action_def != NULL){
+    printf("[MSG-GEN-DEBUG] Action definition is NOT NULL, adding to subscription request\n");
     sr.action[0].definition = malloc(sizeof(byte_array_t));
     assert(sr.action[0].definition != NULL && "Memory exhausted");
     sr.action[0].definition->buf = data.action_def;
     sr.action[0].definition->len = data.len_ad;
+    printf("[MSG-GEN-DEBUG] Action definition added: buf=%p, len=%zu\n", 
+           sr.action[0].definition->buf, sr.action[0].definition->len);
+  } else {
+    printf("[MSG-GEN-DEBUG] Action definition is NULL, NOT adding to subscription request\n");
   }
 
   // Only fulfilled when the type is RIC_ACT_INSERT  

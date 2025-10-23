@@ -26,13 +26,23 @@ typedef enum {
 
 // 8.2.1.1 RIC EVENT TRIGGER DEFINITION IE
 
+#ifdef SWIG
+// SWIG için özel versiyon: Union'a bir isim veriyoruz ('payload')
+typedef struct {
+  format_ric_event_trigger_e type;
+  union {
+    kpm_ric_event_trigger_format_1_t kpm_ric_event_trigger_format_1;
+  } payload; 
+} kpm_event_trigger_def_t;
+#else
+// Normal C derleyicisi için orijinal, isimsiz union'lı versiyon
 typedef struct {
   format_ric_event_trigger_e type;
   union {
     kpm_ric_event_trigger_format_1_t kpm_ric_event_trigger_format_1;
   };
-
 } kpm_event_trigger_def_t;
+#endif
 
 void free_kpm_event_trigger_def(kpm_event_trigger_def_t* src);
 

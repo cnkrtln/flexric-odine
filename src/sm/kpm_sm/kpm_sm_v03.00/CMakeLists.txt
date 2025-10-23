@@ -1,6 +1,3 @@
-cmake_minimum_required(VERSION 3.15) # setting this is required
-project(kpm_sm)            # this sets the project name
-
 add_subdirectory(dec)
 add_subdirectory(enc)
 add_subdirectory(ie)
@@ -22,6 +19,8 @@ set(SM_ENCODING_KPM_SRC
 
 if(SM_ENCODING_KPM STREQUAL "ASN")
   add_subdirectory(ie/asn)
+
+  file(GLOB_RECURSE KPM_DATA_IE_SOURCES "ie/kpm_data_ie/*.c")
 
   set(SM_ENCODING_KPM_SRC_ASN
     ${SM_ENCODING_KPM_SRC}
@@ -49,22 +48,13 @@ if(SM_ENCODING_KPM STREQUAL "ASN")
     )
 
   # Shared library
-  add_library(kpm_sm SHARED ${SM_ENCODING_KPM_SRC_ASN})
+  #add_library(kpm_sm SHARED ${SM_ENCODING_KPM_SRC_ASN})
+  target_sources(kpm_sm PRIVATE ${SM_ENCODING_KPM_SRC_ASN})
+  target_sources(kpm_sm_static PRIVATE ${SM_ENCODING_KPM_SRC_ASN})
 
-  target_link_libraries(kpm_sm PRIVATE -lm)
   target_include_directories(kpm_sm PRIVATE "ie/asn")
-  target_compile_options(kpm_sm PRIVATE "-DASN_DISABLE_OER_SUPPORT" -fPIC)
-  target_compile_options(kpm_sm PRIVATE "-DASN_DISABLE_JER_SUPPORT" -fPIC)
-  target_compile_options(kpm_sm PRIVATE -Wno-missing-field-initializers -Wno-unused-parameter -fPIC -fvisibility=hidden)
-
-  # Static Library
-  add_library(kpm_sm_static STATIC ${SM_ENCODING_KPM_SRC_ASN})
-
-  target_link_libraries(kpm_sm_static PRIVATE -lm)
   target_include_directories(kpm_sm_static PRIVATE "ie/asn")
-  target_compile_options(kpm_sm_static PRIVATE "-DASN_DISABLE_OER_SUPPORT")
-  target_compile_options(kpm_sm_static PUBLIC "-DASN_DISABLE_JER_SUPPORT")
-  target_compile_options(kpm_sm_static PRIVATE -Wno-missing-field-initializers -Wno-unused-parameter)
+
 
 elseif(SM_ENCODING_KPM STREQUAL "PLAIN")
   message(FATAL_ERROR "KPM SM PLAIN not implemented")
@@ -74,7 +64,4 @@ else()
   message(FATAL_ERROR "Unknown KPM SM encoding type")
 endif()
 
-# ${E2AP_VERSION} needed since the ran_function may changge from version to version
-target_compile_definitions(kpm_sm PUBLIC ${SM_ENCODING_KPM} ${E2AP_VERSION} ${KPM_VERSION})
-target_compile_definitions(kpm_sm_static PUBLIC ${SM_ENCODING_KPM} ${E2AP_VERSION} ${KPM_VERSION})
 

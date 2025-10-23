@@ -539,7 +539,7 @@ void free_kpm_sm(void)
 bool read_kpm_sm(void* data)
 {
   assert(data != NULL);
-
+  printf("\n\n [KPM-AGENT-DEBUG] >>>>>>> read_kpm_sm ÇAĞRILDI! <<<<<<< \n\n");
   kpm_rd_ind_data_t* kpm = (kpm_rd_ind_data_t*)data;
   assert(kpm->act_def!= NULL && "Cannot be NULL");
 
@@ -567,8 +567,21 @@ bool read_kpm_sm(void* data)
 
     seq_arr_free(&match_ues, free_ue_id_e2sm_wrapper);
   } else {
-     kpm->ind.hdr = fill_rnd_kpm_ind_hdr(); 
-     kpm->ind.msg = fill_rnd_kpm_ind_msg(); 
+    kpm->ind.hdr.type = FORMAT_1_INDICATION_HEADER;
+    kpm->ind.hdr.kpm_ric_ind_hdr_format_1 = fill_rnd_kpm_ind_hdr_frm_1();
+    kpm->ind.msg.type = FORMAT_1_INDICATION_MESSAGE;
+    
+    // Gelen isteğin içindeki FORMAT_1 verisine eriş
+    kpm_act_def_format_1_t const* act_def_frm_1 = &kpm->act_def->frm_1;
+    
+    // `collect_measurements` bir UE ID'si istediği için sahte bir tane oluştur.
+    ue_id_e2sm_t ue_id = fill_rnd_ue_id_data();
+
+    // Veri üretmek için ana fonksiyonu çağır
+    kpm->ind.msg.frm_1 = collect_measurements(&ue_id, act_def_frm_1->meas_info_lst, act_def_frm_1->meas_info_lst_len);
+
+    // Bellek sızıntısını önlemek için sahte UE ID'yi temizle
+    free_ue_id_e2sm(&ue_id);
   }
   return true;
 }

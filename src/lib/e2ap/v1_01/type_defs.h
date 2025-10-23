@@ -102,7 +102,7 @@ typedef enum {
 } e2_msg_type_t;
 
 typedef struct e2ap_msg_s {
-  const e2_msg_type_t type; // the message type for logic handling 
+  e2_msg_type_t type; // the message type for logic handling 
   union {
     ric_subscription_request_t ric_sub_req;
     ric_subscription_response_t ric_sub_resp;

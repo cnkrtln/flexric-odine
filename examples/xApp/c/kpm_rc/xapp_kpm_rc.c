@@ -196,7 +196,7 @@ void sm_cb_kpm(sm_ag_if_rd_t const* rd)
       ue_id_e2sm_e const type = ue_id_e2sm.type;
       log_ue_id_e2sm[type](ue_id_e2sm);
       // Save UE ID for filling RC Control message
-      free_ue_id_e2sm(&ue_id);
+      //  free_ue_id_e2sm(&ue_id);
       ue_id = cp_ue_id_e2sm(&ue_id_e2sm);
 
       // log measurements
@@ -612,7 +612,7 @@ int main(int argc, char* argv[])
   while (try_stop_xapp_api() == false)
     usleep(1000);
 
-  free_e2_node_arr_xapp(&nodes);
+ // free_e2_node_arr_xapp(&nodes);
 
   rc = pthread_mutex_destroy(&mtx);
   assert(rc == 0);

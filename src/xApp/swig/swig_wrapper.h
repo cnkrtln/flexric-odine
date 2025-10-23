@@ -163,5 +163,62 @@ int report_gtp_sm(global_e2_node_id_t* id, Interval inter, gtp_cb* handler);
 
 void rm_report_gtp_sm(int);
 
+//////////////////////////////////////
+// KPM SM
+/////////////////////////////////////
+
+// KPM veri yapılarını bu dosyaya dahil ediyoruz ki kpm_ind_data_t tipini tanısın.
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie.h"
+#include "../../sm/kpm_sm/kpm_sm_v03.00/ie/kpm_data_ie/kpm_ric_info/kpm_ran_function_def.h"
+#ifdef __cplusplus
+}
+#endif
+
+// 1. Adım: Python dostu C++ struct'ını tanımlıyoruz (desenin gerektirdiği gibi).
+struct swig_kpm_ind_msg_t {
+    int64_t tstamp;
+    // Buraya gelecekte std::vector<...> ile ölçüm verileri eklenebilir.
+    std::vector<std::pair<std::string, int>> integer_metrics;
+    std::vector<std::pair<std::string, double>> real_metrics;
+};
+
+// 2. Adım: Director sınıfının `handle` metodunu, yeni C++ struct'ımızı alacak şekilde güncelliyoruz.
+// Not: `struct` ve `class` bu kullanımda aynı işi görür, desen tutarlılığı için `struct` kullanıyoruz.
+struct kpm_cb {
+    virtual void handle(swig_kpm_ind_msg_t* ind) = 0;
+    virtual ~kpm_cb() {}
+};
+
+// Fonksiyon bildirimleri
+// Eski bildirimleri sil ve bunu ekle
+int report_kpm_sm(global_e2_node_id_t* id, kpm_sub_data_t* kpm_sub, kpm_cb* handler);
+void rm_report_kpm_sm(int handler);
+void setup_kpm_subscription_event(kpm_sub_data_t* sub, int period_ms);
+void setup_kpm_subscription_action(kpm_sub_data_t* sub);
+void add_kpm_action_def_cell_level(kpm_sub_data_t* sub, const char* meas_name);
+std::vector<std::string> get_kpm_metrics(global_e2_node_id_t* id);
+// Format 4 specific functions
+void add_kpm_action_def_format4(kpm_sub_data_t* sub);
+void set_kpm_threshold_operator(kpm_sub_data_t* sub, int operator_type);
+void set_kpm_threshold_value(kpm_sub_data_t* sub, int threshold_val);
+void add_kpm_test_condition(kpm_sub_data_t* sub, int test_condition, int threshold_value);
+void add_kpm_action_def_cell_level_format4(kpm_sub_data_t* sub, const char* meas_name);
+kpm_sub_data_t* create_kpm_subscription_from_node_capabilities(global_e2_node_id_t* id);
+// Helper function declaration
+kpm_act_def_t create_action_definition_from_report_style(ric_report_style_item_t const* report_item);
+// New threshold functions for conditional KPM reporting
+
+// Format 3 specific functions (per-UE measurements)
+void add_kpm_action_def_format3(kpm_sub_data_t* sub);
+void add_kpm_action_def_ue_level_format3(kpm_sub_data_t* sub, const char* meas_name);
+
+// Report Style 4 functions for comprehensive metric collection (like Orange C xApp)
+kpm_sub_data_t* create_kpm_subscription_style_4_all_metrics(global_e2_node_id_t* node_id);
+kpm_sub_data_t* create_kpm_subscription_style_4_no_filter(global_e2_node_id_t* node_id);
+kpm_sub_data_t* create_kpm_subscription_style_4_with_filter(global_e2_node_id_t* node_id, int filter_type, int filter_value);
+
 #endif
 

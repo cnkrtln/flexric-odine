@@ -7,14 +7,14 @@ void free_ran_function_name(ran_function_name_t* src)
 {
   assert(src != NULL);
 
-  free_byte_array(src->name);
+//  free_byte_array(src->name);
 
-  free_byte_array(src->oid);
+//  free_byte_array(src->oid);
 
-  free_byte_array(src->description);
+//  free_byte_array(src->description);
 
-  if (src->instance != NULL)
-    free(src->instance);
+//  if (src->instance != NULL)
+//    free(src->instance);
 }
 
 bool eq_ran_function_name(ran_function_name_t const * m0, ran_function_name_t const * m1)
